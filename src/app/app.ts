@@ -11,6 +11,7 @@ import { OpenOutcome, ScaleDocumentService } from './document/scale-document.ser
 import { ScaleType, SCALE_TYPE_LABELS } from './shared/model/scale-type';
 import { SaveTarget } from './shared/services/scale-file.service.base';
 import { ConfirmService } from './shared/services/confirm.service';
+import { ScaleImportService, summaryText } from './import/services/scale-import.service';
 
 @Component({
   selector: 'app-root',
@@ -31,6 +32,7 @@ export class App {
   protected readonly doc = inject(ScaleDocumentService);
   private readonly snackBar = inject(MatSnackBar);
   private readonly confirmService = inject(ConfirmService);
+  private readonly importService = inject(ScaleImportService);
   protected readonly typeLabels = SCALE_TYPE_LABELS;
 
   /** Asks before discarding unsaved changes (DEC-007). */
@@ -72,6 +74,19 @@ export class App {
         'OK',
         { duration: 6000 },
       );
+    }
+  }
+
+  /** Imports scales from CSV/XLSX files into the opened index (REQ-018). */
+  async onImportSelected(input: HTMLInputElement): Promise<void> {
+    const files = Array.from(input.files ?? []);
+    input.value = '';
+    if (!files.length) return;
+    try {
+      const summary = await this.importService.importFiles(files);
+      this.snackBar.open(summary ? summaryText(summary) : 'Import abgebrochen.', 'OK', { duration: 6000 });
+    } catch (e) {
+      this.snackBar.open(`Import fehlgeschlagen: ${(e as Error).message}`, 'OK');
     }
   }
 

@@ -28,6 +28,7 @@ Testfälle: siehe [test-cases.md](test-cases.md). Entscheidungen: siehe [decisio
 | REQ-015 | Skalen im Index umsortieren und zwischen Assessment-Teilen verschieben | umgesetzt | TC-246, TC-247, TC-250–TC-253 | DEC-029 |
 | REQ-016 | Skalen-ID-Eingabe mit Suche über vorhandene IDs, neue IDs frei eingebbar | umgesetzt | TC-260–TC-269 | DEC-031 |
 | REQ-017 | Auslieferung als eine einzige, offline lauffähige HTML-Datei | umgesetzt | TC-M11 | DEC-032 |
+| REQ-018 | Skalen aus CSV-/Excel-Dateien in den geöffneten Index importieren; Rückfrage je bereits vorhandener Skala | umgesetzt | TC-270–TC-311, TC-M12 | DEC-033, DEC-034, DEC-035, DEC-036 |
 | REQ-008 | Mappings/Sonst-Wert nur bei Methode MAP; Entfernen beim Methodenwechsel mit Rückfrage | umgesetzt | TC-110–TC-117 | DEC-015 |
 
 ## Details
@@ -121,6 +122,25 @@ Testfälle: siehe [test-cases.md](test-cases.md). Entscheidungen: siehe [decisio
 - Auswahl übernimmt die ID; jede andere (auch nicht existierende) ID kann frei eingegeben werden.
 - Bekannte IDs = alle Skalen des geöffneten acp-Index (aktualisiert sich beim Bearbeiten). Bei einer einzelnen Skalen-Datei gibt es keine Vorschläge (Q-016).
 - Nicht angeboten werden: der aktuell eingegebene Text selbst; bei Quell-Skalen die eigene ID der Skala.
+
+### REQ-018 Import aus CSV/Excel
+- Schaltfläche „Importieren“ in der Werkzeugleiste, nur wenn ein Index geöffnet ist. Auswahl einer oder mehrerer Dateien (`.csv`, `.xlsx`).
+- Tabellen (CSV-Datei bzw. Excel-Blatt) werden an ihrer Kopfzeile erkannt (Spaltennamen ohne Groß-/Kleinschreibung, Reihenfolge beliebig):
+  - **Skalen** (`scale_id`, `type` = `base`/`derived`): `assessment_part` (ID oder Name des Assessment-Teils, siehe unten), `name_de`, `name_en`, `description_de`, `description_en`, `method`; abgeleitet: `sources` (mit `|` getrennt), `public_vocabulary_url`, `else_new_value`, `else_label_de`, `else_label_en`, `else_description_de`, `else_public_vocabulary_entry`; Basis: `method_parameter` (`maxValue` bei `SCORE_RATIO`, `codeValue` bei `CODE_COUNT`), `min_item_number`.
+  - **Mappings** abgeleiteter Skalen (`scale_id`, `new_value`): `order`, `method`, `param_1`, `param_2`, … (leere Parameter entfallen), `label_de`, `label_en`, `description_de`, `public_vocabulary_entry`.
+  - **Items** von Basis-Skalen (`scale_id`, `item_id`): `order`, `weight`, `parameter_key`, `parameter_value`. Mehrere Zeilen mit derselben `item_id` ergeben ein Item mit mehreren Parametern.
+  - Nicht erkannte Tabellen werden mit Hinweis ignoriert. Beispiele: `docs/import-examples/` (`import-example.xlsx`, `scales.csv`, `mappings.csv`, `items.csv`).
+- CSV: Trennzeichen `;`, `,` oder Tab (aus der Kopfzeile erkannt), Anführungszeichen nach RFC 4180, UTF-8 (mit/ohne BOM) oder Windows-1252.
+- Zahlen mit Dezimalpunkt oder -komma (`0,5`). Reihenfolge der Mappings/Items nach `order`, sonst Dateireihenfolge.
+- Nicht übernommen und als Hinweis gemeldet (mit Datei und Zeile): Zeilen ohne `scale_id`, unbekannter Typ, doppelte `scale_id` (erste gilt), Mappings/Items ohne passende Skala oder zum falschen Typ, ungültige Zahlen, `method_parameter` bei anderen Methoden.
+- Assessment-Teil (DEC-036): `assessment_part` wird mit der ID, sonst dem angezeigten Namen eines Teils verglichen (ohne Groß-/Kleinschreibung, Leerzeichen am Rand egal).
+  - Neue Skala mit Teil → in diesen Teil; ohne Angabe → in den im Vorschau-Dialog gewählten Teil (Vorgabe: Teil der ausgewählten Skala, sonst erster).
+  - Unbekannter Teil → Hinweis in der Vorschau, die Skala wird wie ohne Angabe behandelt.
+  - Vorhandene Skala: bleibt beim Ersetzen in ihrem Teil, außer `assessment_part` nennt einen anderen Teil – dann wird nachgefragt (auch bei sonst identischem Inhalt, Unterschied „Assessment-Teil: A → B“) und beim Ersetzen in den genannten Teil verschoben.
+- Vorschau-Dialog: erkannte Tabellen, Anzahl Basis-/abgeleiteter Skalen, Hinweise, Auswahl des Teils für neue Skalen ohne Teil-Angabe (nur angezeigt, wenn es solche gibt). „Importieren“ nur bei mindestens einer Skala.
+- Für jede importierte Skala, deren ID schon im Index vorkommt (beliebiger Teil, beliebiger Typ), ein eigener Dialog („Skala bereits vorhanden (n/m)“) mit Teil, Typen und Unterschieden: **Ersetzen** (an derselben Stelle; bei anderem Typ in die Liste des neuen Typs im selben Teil), **Überspringen** oder **Import abbrechen** (nichts wird übernommen). Identische Skalen werden ohne Rückfrage übersprungen.
+- Alle Änderungen werden erst nach der letzten Rückfrage in einem Schritt übernommen; der Index ist danach ungespeichert. Ergebnis als Meldung „Import: x neu, y ersetzt, z übersprungen, w unverändert.“
+- Importierte Skalen werden nicht abgelehnt, wenn sie ungültig sind; Fehler zeigen Seitenleiste und Editor wie gewohnt (DEC-005).
 
 ### REQ-017 Einzelne HTML-Datei
 - `npm run build:single` baut die App und erzeugt `dist/iqb-scale-editor/iqb-scale-editor.html` (Skript `scripts/inline-html.mjs`).

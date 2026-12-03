@@ -7,6 +7,7 @@ import { fakeHandle, FileAccessMock, mockFileAccess, provideFileAccessMock } fro
 import { ScaleDocumentService } from './document/scale-document.service';
 import { DerivedScaleStore } from './derived/services/derived-scale-store';
 import { ConfirmService } from './shared/services/confirm.service';
+import { ScaleImportService } from './import/services/scale-import.service';
 
 describe('App', () => {
   let fa: FileAccessMock;
@@ -112,5 +113,28 @@ describe('App with acp index (REQ-013)', () => {
     doc.workspace.select({ part: 0, type: 'base', index: 0 });
     await fixture.whenStable();
     expect(el.querySelector('app-base-scale-editor')).toBeTruthy();
+  });
+
+  it('TC-303 "Importieren" only in index mode; selected files go to the import service', async () => {
+    const importFiles = vi.fn().mockResolvedValue({ added: 1, replaced: 0, skipped: 0, unchanged: 0 });
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [provideFileAccessMock(mockFileAccess(true)), { provide: ScaleImportService, useValue: { importFiles } }],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(App);
+    const el = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="import"]')).toBeNull();
+
+    TestBed.inject(ScaleDocumentService).openText(JSON.stringify(makeIndex()), 'idx.json', null);
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid="import"]')).toBeTruthy();
+
+    const input = el.querySelector<HTMLInputElement>('[data-testid="import-input"]')!;
+    const file = new File(['scale_id;type'], 'scales.csv');
+    Object.defineProperty(input, 'files', { value: [file], configurable: true });
+    input.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(importFiles).toHaveBeenCalledWith([file]);
   });
 });
