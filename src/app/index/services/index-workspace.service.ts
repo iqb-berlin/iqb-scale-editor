@@ -30,6 +30,18 @@ export interface IndexScaleEntry extends ScaleRef {
   warningCount: number;
 }
 
+/** One change of an import: append a new scale to a part, or replace an existing one. */
+export type ImportOp =
+  | { kind: 'add'; part: number; type: ScaleType; scale: BaseScale | DerivedScale }
+  | {
+      kind: 'replace';
+      ref: ScaleRef;
+      type: ScaleType;
+      scale: BaseScale | DerivedScale;
+      /** Target part if the scale should move; default: the part of `ref`. */
+      part?: number;
+    };
+
 export interface IndexPartView {
   index: number;
   id: string;
@@ -205,6 +217,77 @@ export class IndexWorkspaceService {
       const pos = this.findScale(sel.type, selectedScale);
       this._selected.set(pos);
       if (pos) this.stores[pos.type].setExtraWarnings(() => this.warningsForSelected(pos.type));
+    }
+  }
+
+  /** All scales with the given id (any part, any type), in index order. */
+  findById(id: string): (ScaleRef & { scale: BaseScale | DerivedScale })[] {
+    const found: (ScaleRef & { scale: BaseScale | DerivedScale })[] = [];
+    (this._index()?.assessmentParts ?? []).forEach((part, p) => {
+      for (const type of ['base', 'derived'] as ScaleType[]) {
+        const list = part?.[SCALE_LIST_KEY[type]];
+        if (!Array.isArray(list)) continue;
+        list.forEach((scale, i) => {
+          if (scale?.id === id) found.push({ part: p, type, index: i, scale });
+        });
+      }
+    });
+    return found;
+  }
+
+  /**
+   * Applies import results in one step (DEC-034): `replace` swaps a scale in place (same type and
+   * part) or removes it and appends the new one to the target part (other type or `part` given);
+   * `add` appends to a part.
+   * Missing lists are created, emptied lists removed. A replaced selected scale is deselected.
+   */
+  applyImport(ops: ImportOp[]): void {
+    const index = this._index();
+    const parts = index?.assessmentParts;
+    if (!index || !Array.isArray(parts) || ops.length === 0) return;
+    const sel = this._selected();
+    const selectedScale = sel ? this.scaleAt(sel) : undefined;
+    const removed = Symbol('removed');
+    const lists = parts.map((p) => ({
+      base: [...((p?.baseScales as unknown[]) ?? [])],
+      derived: [...((p?.derivedScales as unknown[]) ?? [])],
+    }));
+
+    for (const op of ops) {
+      if (op.kind === 'replace') {
+        const list = lists[op.ref.part]?.[op.ref.type];
+        if (!list || op.ref.index < 0 || op.ref.index >= list.length) continue;
+        const part = op.part !== undefined && lists[op.part] ? op.part : op.ref.part;
+        if (op.ref.type === op.type && part === op.ref.part) list[op.ref.index] = op.scale;
+        else {
+          list[op.ref.index] = removed;
+          lists[part][op.type].push(op.scale);
+        }
+      } else if (lists[op.part]) {
+        lists[op.part][op.type].push(op.scale);
+      }
+    }
+
+    this._index.set({
+      ...index,
+      assessmentParts: parts.map((p, i) => {
+        const next: AssessmentPart = { ...p };
+        for (const type of ['base', 'derived'] as ScaleType[]) {
+          const key = SCALE_LIST_KEY[type];
+          const list = lists[i][type].filter((s) => s !== removed);
+          if (list.length) next[key] = list as never;
+          else delete next[key];
+        }
+        return next;
+      }),
+    });
+    this._dirty.set(true);
+
+    if (sel) {
+      const pos = selectedScale !== undefined ? this.findScale(sel.type, selectedScale) : null;
+      this._selected.set(pos);
+      if (pos) this.stores[pos.type].setExtraWarnings(() => this.warningsForSelected(pos.type));
+      else this.closeStores();
     }
   }
 

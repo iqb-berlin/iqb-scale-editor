@@ -188,3 +188,49 @@ describe('IndexWorkspaceService id suggestions (REQ-016)', () => {
     expect(suggestions.all()).toEqual([]);
   });
 });
+
+describe('IndexWorkspaceService import (REQ-018)', () => {
+  let ws: IndexWorkspaceService;
+
+  beforeEach(() => {
+    ws = TestBed.inject(IndexWorkspaceService);
+    ws.load(makeIndex(), null, null);
+  });
+
+  it('TC-297 findById finds scales of any type in any part', () => {
+    expect(ws.findById('derived2.comp-level').map(({ part, type, index }) => ({ part, type, index })))
+      .toEqual([{ part: 0, type: 'derived', index: 0 }]);
+    expect(ws.findById('missing')).toEqual([]);
+  });
+
+  it('TC-298 applyImport keeps the selection on untouched scales and deselects replaced ones', () => {
+    const base = TestBed.inject(BaseScaleStore);
+    ws.select({ part: 0, type: 'derived', index: 0 });
+    ws.applyImport([{ kind: 'add', part: 0, type: 'base', scale: { id: 'n', method: 'SCORE_SUM', items: [{ id: 'i' }] } }]);
+    expect(ws.selected()).toEqual({ part: 0, type: 'derived', index: 0 });
+
+    ws.select({ part: 0, type: 'base', index: 0 });
+    const replacement = { id: 'bs2024.ma.9.wle', method: 'SCORE_SUM' as const, items: [{ id: 'x' }] };
+    ws.applyImport([{ kind: 'replace', ref: { part: 0, type: 'base', index: 0 }, type: 'base', scale: replacement }]);
+    expect(ws.selected()).toBeNull();
+    expect(base.scale()).toBeNull();
+    expect(ws.index()!.assessmentParts![0].baseScales![0]).toEqual(replacement);
+  });
+
+  it('TC-299 applyImport without operations or with invalid refs changes nothing', () => {
+    ws.applyImport([]);
+    expect(ws.dirty()).toBe(false);
+    ws.applyImport([{ kind: 'replace', ref: { part: 0, type: 'base', index: 5 }, type: 'base', scale: { id: 'x', method: 'WLE', items: [] } }]);
+    expect(JSON.parse(ws.serialize())).toEqual(makeIndex());
+  });
+
+  it('TC-310 applyImport replace with another part moves the scale there', () => {
+    const replacement = { id: 'bs2024.ma.9.wle', method: 'SCORE_SUM' as const, items: [{ id: 'x' }] };
+    ws.applyImport([
+      { kind: 'replace', ref: { part: 0, type: 'base', index: 0 }, type: 'base', scale: replacement, part: 1 },
+    ]);
+    const [p1, p2] = ws.index()!.assessmentParts!;
+    expect(p1.baseScales).toBeUndefined();
+    expect(p2.baseScales).toEqual([replacement]);
+  });
+});

@@ -22,7 +22,14 @@
   @if (doc.canWriteFiles) {
     <button mat-button type="button" [disabled]="!doc.hasDocument()" (click)="saveAs()"><mat-icon>save_as</mat-icon> Speichern unter…</button>
   }
+  @if (doc.isIndex()) {
+    <button mat-button type="button" data-testid="import" title="Skalen aus CSV- oder Excel-Dateien in den Index importieren"
+            (click)="importInput.click()"><mat-icon>upload_file</mat-icon> Importieren</button>
+  }
   <input #fileInput type="file" accept=".json,application/json" hidden (change)="onFileSelected(fileInput)" />
+  <input #importInput type="file" multiple hidden data-testid="import-input"
+         accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+         (change)="onImportSelected(importInput)" />
 </mat-toolbar>
 
 <div class="layout">

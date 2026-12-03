@@ -176,6 +176,45 @@ Die Test-ID steht jeweils am Anfang des Testnamens im `*.spec.ts`.
 | TC-268 | REQ-016 | Geöffneter Index liefert seine IDs, aktualisiert beim Bearbeiten | auto | `src/app/index/services/index-workspace.service.spec.ts` |
 | TC-269 | REQ-016 | Quell-Skalen: Vorschläge ohne eigene ID | auto | `src/app/derived/editor/derived-scale-editor.spec.ts` |
 | TC-M11 | REQ-017 | Manuell: `npm run build:single`, HTML-Datei ohne Netzwerk per Doppelklick öffnen → App startet, Icons und Schrift korrekt (am 2026-11-19 mit Headless-Chrome und blockiertem Netz geprüft) | manuell | – |
+| TC-270 | REQ-018 | CSV: Semikolon, BOM, Leerzeilen | auto | `src/app/import/model/readers.spec.ts` |
+| TC-271 | REQ-018 | CSV: Anführungszeichen, Trennzeichen/Zeilenumbruch im Feld | auto | `src/app/import/model/readers.spec.ts` |
+| TC-272 | REQ-018 | CSV: Trennzeichen-Erkennung (Komma, Tab) | auto | `src/app/import/model/readers.spec.ts` |
+| TC-273 | REQ-018 | UTF-8, Fallback Windows-1252 | auto | `src/app/import/model/readers.spec.ts` |
+| TC-274 | REQ-018 | ZIP: gespeicherte und komprimierte Einträge | auto | `src/app/import/model/readers.spec.ts` |
+| TC-275 | REQ-018 | Kein ZIP → Fehler | auto | `src/app/import/model/readers.spec.ts` |
+| TC-276 | REQ-018 | XLSX: Blätter, Shared Strings, Zahlen, Lücken | auto | `src/app/import/model/readers.spec.ts` |
+| TC-277 | REQ-018 | Spaltenindex aus Zellbezug | auto | `src/app/import/model/readers.spec.ts` |
+| TC-280 | REQ-018 | Tabellenart aus Kopfzeile | auto | `src/app/import/model/scale-import.spec.ts` |
+| TC-281 | REQ-018 | Zahlen mit Punkt/Komma | auto | `src/app/import/model/scale-import.spec.ts` |
+| TC-282 | REQ-018 | Abgeleitete Skala mit sortierten Mappings und Sonst-Wert, schemagültig | auto | `src/app/import/model/scale-import.spec.ts` |
+| TC-283 | REQ-018 | Basis-Skala mit Items, Gewicht, Parametern, maxValue, minItemNumber | auto | `src/app/import/model/scale-import.spec.ts` |
+| TC-284 | REQ-018 | CODE_COUNT → codeValue; Methodenparameter bei anderer Methode gemeldet | auto | `src/app/import/model/scale-import.spec.ts` |
+| TC-285 | REQ-018 | Hinweise für ungültige Zeilen (ID, Typ, Duplikat, Waise, falscher Typ, Zahl) | auto | `src/app/import/model/scale-import.spec.ts` |
+| TC-286 | REQ-018 | Strukturvergleich und Unterschiedsliste | auto | `src/app/import/model/scale-import.spec.ts` |
+| TC-287 | REQ-018 | Beispieldateien (XLSX und CSV) ergeben gleiche, schemagültige Skalen | auto | `src/app/import/model/scale-import.spec.ts` |
+| TC-290 | REQ-018 | Vorschau-Daten; neue Skalen im gewählten Teil | auto | `src/app/import/services/scale-import.service.spec.ts` |
+| TC-291 | REQ-018 | Abbrechen der Vorschau ändert nichts | auto | `src/app/import/services/scale-import.service.spec.ts` |
+| TC-292 | REQ-018 | Rückfrage je vorhandener Skala; Ersetzen/Überspringen | auto | `src/app/import/services/scale-import.service.spec.ts` |
+| TC-293 | REQ-018 | Identische Skala ohne Rückfrage unverändert | auto | `src/app/import/services/scale-import.service.spec.ts` |
+| TC-294 | REQ-018 | „Import abbrechen“ verwirft alle Entscheidungen | auto | `src/app/import/services/scale-import.service.spec.ts` |
+| TC-295 | REQ-018 | Gleiche ID, anderer Typ: Rückfrage nennt Typen, Ersetzen wechselt Liste | auto | `src/app/import/services/scale-import.service.spec.ts` |
+| TC-296 | REQ-018 | Ergebnis-Meldung | auto | `src/app/import/services/scale-import.service.spec.ts` |
+| TC-297 | REQ-018 | `findById` über alle Teile und Typen | auto | `src/app/index/services/index-workspace.service.spec.ts` |
+| TC-298 | REQ-018 | `applyImport`: Auswahl bleibt, ersetzte Auswahl wird aufgehoben | auto | `src/app/index/services/index-workspace.service.spec.ts` |
+| TC-299 | REQ-018 | `applyImport` ohne/mit ungültigen Operationen ändert nichts | auto | `src/app/index/services/index-workspace.service.spec.ts` |
+| TC-300 | REQ-018 | Vorschau-Dialog: Anzeige, Bestätigen liefert Teil, Abbrechen null | auto | `src/app/import/services/import-prompts.service.spec.ts` |
+| TC-301 | REQ-018 | Vorschau ohne Skalen nicht bestätigbar | auto | `src/app/import/services/import-prompts.service.spec.ts` |
+| TC-302 | REQ-018 | Konflikt-Dialog: Anzeige und Aktionen | auto | `src/app/import/services/import-prompts.service.spec.ts` |
+| TC-303 | REQ-018 | „Importieren“ nur im Index-Modus, Dateien an Import-Service | auto | `src/app/app.spec.ts` |
+| TC-304 | REQ-018 | `assessment_part` (ID/Name) platziert neue Skalen, sonst gewählter Teil | auto | `src/app/import/services/scale-import.service.spec.ts` |
+| TC-305 | REQ-018 | Unbekannter Teil: Hinweis, gewählter Teil | auto | `src/app/import/services/scale-import.service.spec.ts` |
+| TC-306 | REQ-018 | Vorhandene Skala mit anderem Teil: Rückfrage trotz gleichem Inhalt, Ersetzen verschiebt | auto | `src/app/import/services/scale-import.service.spec.ts` |
+| TC-307 | REQ-018 | Vorhandene Skala bleibt im eigenen Teil (gleicher Teil bzw. ohne Angabe) | auto | `src/app/import/services/scale-import.service.spec.ts` |
+| TC-308 | REQ-018 | Teil-Suche: ID vor Name, getrimmt, ohne Groß-/Kleinschreibung | auto | `src/app/import/services/scale-import.service.spec.ts` |
+| TC-309 | REQ-018 | Spalte `assessment_part` wird je Skala gelesen | auto | `src/app/import/model/scale-import.spec.ts` |
+| TC-310 | REQ-018 | `applyImport`: Ersetzen mit anderem Teil verschiebt | auto | `src/app/index/services/index-workspace.service.spec.ts` |
+| TC-311 | REQ-018 | Teil-Auswahl in der Vorschau nur bei Skalen ohne Teil-Angabe | auto | `src/app/import/services/import-prompts.service.spec.ts` |
+| TC-M12 | REQ-018 | Manuell: `docs/stars.json` öffnen, `import-example.xlsx` importieren → Vorschau, je eine Rückfrage für vorhandene Skalen, Basis-Skalen landen in „StarS Sprache 1“ (`sp1`), Ergebnis-Meldung; danach CSV-Dateien gemeinsam importieren → alles „unverändert“ | manuell | – |
 | TC-M01 | REQ-001/004 | Manuell: Neue Skala anlegen, speichern, Datei wieder öffnen → identischer Inhalt | manuell | – |
 | TC-M02 | REQ-001 | Manuell: Datei mit kaputtem JSON öffnen → Snackbar-Fehler, Editor unverändert | manuell | – |
 | TC-M03 | REQ-001 | Manuell: Bei ungespeicherten Änderungen „Öffnen“/„Neu“ → Rückfrage | manuell | – |
